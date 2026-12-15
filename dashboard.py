@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+import os
 
 
 st.set_page_config(page_title="Social Media Campaign Tracker", layout="wide")
@@ -10,8 +11,14 @@ st.title("📊 Social Media Campaign Performance Tracker")
 # -----------------------
 # LOAD DATA SAFELY
 # -----------------------
+# FIXED: file is inside Data/ folder on GitHub, check both locations
+possible_paths = ["Data/cleaned_facebook_ads.csv", "cleaned_facebook_ads.csv"]
+csv_path = next((p for p in possible_paths if os.path.exists(p)), None)
+
 try:
-    df = pd.read_csv("cleaned_facebook_ads.csv")  # ← IMPORTANT: use exact filename
+    if csv_path is None:
+        raise FileNotFoundError("cleaned_facebook_ads.csv not found. Looked in: Data/ and current folder")
+    df = pd.read_csv(csv_path)  # ← FIXED path
     df['Day'] = pd.to_datetime(df['Day'])
     st.success("✅ Data loaded successfully")
 except Exception as e:
